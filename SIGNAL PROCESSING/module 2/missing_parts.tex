@@ -1,0 +1,195 @@
+% ======================================================================
+% 1. ABSTRACT
+% Put this directly after \maketitle and delete \section{Abstract}.
+% (spconf prints the heading "ABSTRACT" itself, without a number.)
+% ======================================================================
+\begin{abstract}
+Late reverberation reduces speech intelligibility. In this module, a
+coherence-based binaural dereverberation algorithm was implemented in the
+short-time Fourier transform (STFT) domain. A gain function based on the
+short-term interaural coherence attenuates time-frequency bins that are
+dominated by reverberation. The algorithm was tested with speech convolved
+with four binaural room impulse responses (BRIRs) and evaluated with
+spectrograms and with the improvement of the direct-to-reverberant energy
+ratio ($\Delta$DRR). With a time constant of $\tau = 50$\,ms, the
+$\Delta$DRR was 0.01\,dB for an anechoic BRIR, 0.76\,dB and 2.18\,dB for two
+reverberant rooms, and 6.22\,dB for our own recording in a reverberation
+chamber. The reverberation below about 500\,Hz was not removed, and in the
+reverberation chamber the improvement was equal to that of a simple
+broadband attenuation.
+\end{abstract}
+
+
+% ======================================================================
+% 2. THEORY: new subsection after
+%    "Estimation of the short-term interaural coherence"
+% ======================================================================
+\subsection{Gain function and enhancement}
+
+The gain function is derived from the magnitude of the short-term IC
+\cite{allen.etal}:
+\begin{equation}
+    G[k,\lambda] = |C[k,\lambda]|^2 .
+    \label{eq:gain}
+\end{equation}
+For direct sound, the two ear signals are very similar, so $|C|$ is close
+to one and the signal passes almost unchanged. For reverberation, $|C|$ is
+lower and the signal is attenuated. The same gain is applied to the STFT
+magnitude of each ear and combined with the reverberant phase:
+\begin{equation}
+  \begin{aligned}
+    \hat{S}_L[k,\lambda] &= |X_L[k,\lambda]|\,G[k,\lambda]\,
+                            e^{j\angle X_L[k,\lambda]},\\
+    \hat{S}_R[k,\lambda] &= |X_R[k,\lambda]|\,G[k,\lambda]\,
+                            e^{j\angle X_R[k,\lambda]}.
+  \end{aligned}
+  \label{eq:enhance}
+\end{equation}
+The enhanced ear signals $\hat{s}_L[n]$ and $\hat{s}_R[n]$ are then
+obtained with the ISTFT.
+
+
+% ======================================================================
+% 3. METHODS: replace the whole subsection "Objective evaluation"
+% ======================================================================
+\subsection{Objective evaluation}
+
+The dereverberation performance was evaluated with the direct-to-reverberant
+energy ratio (DRR). For each BRIR, the direct-path component
+$h^{\mathrm{direct}}$ was extracted with the provided MATLAB function
+\texttt{splitBRIR}. It is defined as the part of the BRIR up to 1\,ms after
+the maximum peak \cite{zahorik}; the rest of the BRIR is treated as
+reverberation. The direct-path component was convolved with the dry speech
+signal to obtain the binaural reference signals
+\begin{equation}
+    s_L[n] = s[n] * h_L^{\mathrm{direct}}[n],
+    \qquad
+    s_R[n] = s[n] * h_R^{\mathrm{direct}}[n].
+    \label{eq:direct_ref}
+\end{equation}
+The DRR before and after processing is
+\begin{equation}
+  \begin{aligned}
+    \mathrm{DRR_{pre}} &= 10\log_{10}
+      \frac{\sum_n s_L^2[n] + \sum_n s_R^2[n]}
+           {\sum_n (x_L[n]-s_L[n])^2 + \sum_n (x_R[n]-s_R[n])^2},\\[4pt]
+    \mathrm{DRR_{post}} &= 10\log_{10}
+      \frac{\sum_n s_L^2[n] + \sum_n s_R^2[n]}
+           {\sum_n (\hat{s}_L[n]-s_L[n])^2 + \sum_n (\hat{s}_R[n]-s_R[n])^2},
+  \end{aligned}
+  \label{eq:drr}
+\end{equation}
+and the relative improvement is
+\begin{equation}
+    \Delta\mathrm{DRR} = \mathrm{DRR_{post}} - \mathrm{DRR_{pre}} .
+    \label{eq:deltadrr}
+\end{equation}
+The $\Delta$DRR was calculated for all four BRIRs and for all tested values
+of $\tau$.
+
+
+% ======================================================================
+% 4. RESULTS: new subsection after "Dereverberation".
+%    Move the table (tab:drr) from the Discussion to this place.
+% ======================================================================
+\subsection{Objective evaluation}
+\label{ssec:results_drr}
+
+Table~\ref{tab:drr} shows the $\Delta$DRR for the four BRIRs and all tested
+time constants. With the default value $\tau = 50$\,ms, the DRR changed
+from 14.07\,dB to 14.08\,dB for the Cortex BRIR, from $-2.68$\,dB to
+$-1.92$\,dB in Room~A, from $-0.13$\,dB to 2.06\,dB in Room~D and from
+$-19.80$\,dB to $-13.58$\,dB for the HATS recording. This corresponds to a
+$\Delta$DRR of 0.01\,dB, 0.76\,dB, 2.18\,dB and 6.22\,dB.
+
+% >>> paste the table (tab:drr) here <<<
+
+The reverberant and the enhanced left ear signals are plotted on top of
+each other in Fig.~\ref{fig:wave}. For the Cortex BRIR the two signals are
+nearly identical. In Room~A and Room~D mainly the decaying parts after each
+syllable are attenuated, and in the HATS recording the level of the whole
+signal is reduced.
+
+
+% ======================================================================
+% 5. RESULTS: listening evaluation.
+%    I could not listen to the signals, so the [TODO] parts are yours.
+%    How: set bPlayAudio = true and tauSec = 2E-3 / 50E-3 / 500E-3 in
+%    Module_02.m and listen to Room D and HATS.
+%    What to note: how much reverberation is left, fluttering or musical
+%    noise, muffled or thin speech, attenuated word onsets, lower level.
+% ======================================================================
+\subsection{Listening evaluation}
+\label{ssec:results_listening}
+
+The enhanced signals were also evaluated by listening, for $\tau = 2$\,ms,
+50\,ms and 500\,ms. With $\tau = 2$\,ms, [TODO: what you heard, e.g. amount
+of remaining reverberation, fluttering or musical noise]. With
+$\tau = 50$\,ms, [TODO: what you heard in Room~D]. With $\tau = 500$\,ms,
+[TODO: what you heard, e.g. speech onsets, muffled sound]. For the HATS
+recording, [TODO: what you heard, e.g. lower level, missing high
+frequencies, remaining low-frequency reverberation].
+
+
+% ======================================================================
+% 6. SMALL FIXES IN EXISTING TEXT
+% ======================================================================
+% (a) Methods "Generation of binaural reverberant speech signals" and
+%     Results "Convolving signals with IRs": the code uses convolveFFT_OLS,
+%     so replace "overlap-add method" by "overlap-save method" (2 places).
+%
+% (b) Discussion "DRR improvement in the different rooms": replace
+%       "the error in Eq. (4.3) is dominated by the reverberation"
+%     by
+%       "the error term in the denominator of DRR$_\mathrm{post}$ in
+%        Eq.~\eqref{eq:drr} is dominated by the reverberation"
+%
+% (c) Discussion "Influence of the time constant": after the sentence about
+%     musical noise, add a reference to your own listening result:
+%       "(see Section~\ref{ssec:results_listening})"
+%     once the TODOs above are filled in.
+
+
+% ======================================================================
+% 7. CONCLUSION
+% ======================================================================
+\section{Conclusion}
+
+A coherence-based binaural dereverberation algorithm was implemented in the
+STFT domain and tested with four BRIRs. With the default time constant
+$\tau = 50$\,ms, the $\Delta$DRR was 0.01\,dB for the anechoic Cortex BRIR,
+0.76\,dB in Room~A, 2.18\,dB in Room~D and 6.22\,dB for the HATS recording.
+The algorithm worked best in the moderately reverberant Room~D, where the
+gain was 0.29 in frames with direct speech and 0.12 in the pauses, so the
+silence between the syllables was restored.
+
+The time constant controls a trade-off. A small $\tau$ overestimates the
+coherence and removes little reverberation. A large $\tau$ also attenuates
+speech onsets. A value of 50\,ms gave the largest or nearly the largest
+$\Delta$DRR in Room~A and Room~D and left the anechoic signal unchanged.
+
+The method has two clear limits. Below about 500\,Hz the reverberation is
+not removed, because a diffuse sound field is still coherent between the
+ears at long wavelengths. In the reverberation chamber
+(DRR$_\mathrm{pre} = -19.8$\,dB) the algorithm could not separate speech
+from reverberation, and its $\Delta$DRR of 6.22\,dB was the same as that of
+a broadband attenuation of 6.3\,dB. The $\Delta$DRR should therefore be
+interpreted together with the spectrograms.
+
+
+% ======================================================================
+% BIBTEX ENTRIES (add to refs.bib)
+% ======================================================================
+% @article{allen.etal,
+%   author  = {Allen, J. B. and Berkley, D. A. and Blauert, J.},
+%   title   = {Multimicrophone signal-processing technique to remove room
+%              reverberation from speech signals},
+%   journal = {The Journal of the Acoustical Society of America},
+%   volume  = {62}, number = {4}, pages = {912--915}, year = {1977}
+% }
+% @article{zahorik,
+%   author  = {Zahorik, P.},
+%   title   = {Direct-to-reverberant energy ratio sensitivity},
+%   journal = {The Journal of the Acoustical Society of America},
+%   volume  = {112}, number = {5}, pages = {2110--2117}, year = {2002}
+% }

@@ -1,0 +1,172 @@
+% ======================================================================
+% TABLE FOR THE RESULTS SECTION (the discussion refers to it)
+% Put it at the end of \subsection{Dereverberation}.
+% Values: Module_02.m, fs = 16 kHz, 8 ms window, 25 % hop, speech@24kHz.wav
+% ======================================================================
+\begin{table}[H]
+\centering
+\caption{Relative DRR improvement $\Delta$DRR in dB for different time
+constants $\tau$. The last row shows the DRR before processing.}
+\label{tab:drr}
+\begin{tabular}{rrrrr}
+\toprule
+$\tau$ (ms) & Cortex & Room A & Room D & HATS \\
+\midrule
+1   & 0.11    & 0.20    & 0.41    & 0.59 \\
+2   & 0.13    & 0.34    & 0.78    & 1.32 \\
+5   & 0.10    & 0.46    & 1.26    & 2.43 \\
+10  & 0.08    & 0.55    & 1.59    & 3.35 \\
+20  & 0.06    & 0.63    & 1.92    & 4.44 \\
+\textbf{50} & \textbf{0.01} & \textbf{0.76} & \textbf{2.18} & \textbf{6.22} \\
+100 & $-0.10$ & 0.82    & 2.16    & 7.53 \\
+200 & $-0.25$ & 0.79    & 2.05    & 8.42 \\
+500 & $-0.42$ & 0.67    & 1.89    & 9.06 \\
+\midrule
+DRR$_\mathrm{pre}$ & 14.07 & $-2.68$ & $-0.13$ & $-19.80$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ======================================================================
+% DISCUSSION
+% ======================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Low frequency poor performance in highly reverberant rooms}
+\label{ssec:lowfreq}
+
+Fig.~\ref{fig:og_reverb_dereverb_STFT} shows that the reverberation below
+about 500\,Hz is not removed. The numbers confirm this. In the speech
+pauses and in the reverberant tail of the HATS signal, the energy above
+500\,Hz is reduced by 15--19\,dB, but below 500\,Hz only by 5.9\,dB
+(default $\tau = 50$\,ms). The average gain in these frames is 0.61 at
+125\,Hz and 0.49 at 250\,Hz, but only 0.08 at 500\,Hz. The same pattern
+appears in Room~A and Room~D (about 3\,dB reduction below 500\,Hz), so it
+is a property of the method and not of one room.
+
+The main reason is physical. The algorithm assumes that reverberation has a
+low interaural coherence. In a diffuse sound field, the coherence between
+two points at a distance $d$ follows $\sin(kd)/(kd)$
+\cite{jacobsen.roisin}. For the distance between the ears
+($d \approx 17$\,cm) this function is close to one at low frequencies and
+reaches its first zero only near 1\,kHz. At 125--250\,Hz the wavelength
+(1.4--2.7\,m) is much larger than the head, so both ears receive almost the
+same signal, even if the sound comes from all directions. The reverberation
+then looks like direct sound, the gain stays high and the reverberation
+passes.
+
+Three other effects make the problem more visible. First, the reverberation
+time of a reverberation chamber is longest at low frequencies. Second,
+voiced speech has most of its energy there. Third, the 8\,ms window gives a
+bin spacing of only 125\,Hz, so the range below 500\,Hz is described by
+four bins and the frequency resolution is poor.
+
+\subsection{Influence of the time constant $\tau$}
+\label{ssec:tau}
+
+The time constant $\tau$ sets how many frames are averaged in the PSD
+estimates of Eq.~\eqref{eq:meth_psd}. This averaging is necessary, because
+the coherence of a single frame is always one: without smoothing,
+$|\Phi_{LR}|^2 = \Phi_{LL}\Phi_{RR}$, so $G = 1$ and nothing is removed.
+The algorithm can only separate the two components when several frames are
+averaged. For direct sound, the interaural phase difference is the same in
+every frame, so the cross-PSD terms add up and $|C|$ stays close to one.
+For reverberation, the phase difference changes randomly from frame to
+frame, so the terms partly cancel and $|C|$ becomes small.
+
+With a very small $\tau$ (1--5\,ms, which is only one to three frames at
+our hop size of 2\,ms) the coherence is overestimated and the gain stays
+close to one. The $\Delta$DRR is therefore small in all rooms
+(Table~\ref{tab:drr}). In addition, the gain changes quickly from frame to
+frame, which is known to create musical noise.
+% TODO: confirm by listening (tau = 1-5 ms).
+With a larger $\tau$ the estimate is more stable and the reverberant parts
+are attenuated more. However, a very large $\tau$ (200--500\,ms) is longer
+than most phonemes. When a new speech onset arrives, the estimate still
+contains the reverberation of the previous sound, so the onset is
+attenuated too. For this reason, the $\Delta$DRR in Room~A and Room~D has a
+maximum at 50--100\,ms and decreases again for larger values. For the
+anechoic Cortex BRIR there is no reverberation to remove. Here the
+$\Delta$DRR is close to zero and becomes negative for $\tau \geq 100$\,ms
+($-0.42$\,dB at 500\,ms), which means that the algorithm only distorts the
+speech.
+
+\subsection{Chosen default $\tau$}
+\label{ssec:default_tau}
+
+We chose $\tau = 50$\,ms as the default value. First, it gives the largest
+$\Delta$DRR in Room~D (2.18\,dB) and a value in Room~A (0.76\,dB) that is
+only 0.06\,dB below the maximum. Second, it does not damage a signal that
+is already clean: for the Cortex BRIR the $\Delta$DRR is 0.01\,dB and the
+output level changes by only 0.2\,dB, while larger values of $\tau$ give a
+negative $\Delta$DRR. Third, with Eq.~\eqref{eq:meth_alpha},
+$\tau = 50$\,ms corresponds to $\alpha = 0.961$, which is an effective
+average over about 25 frames. This is enough for a stable coherence
+estimate, but still short compared with the duration of a syllable, so the
+gain can follow the speech.
+% TODO: add one sentence on your own listening impression at 50 ms.
+The HATS recording alone would suggest a much larger $\tau$, because its
+$\Delta$DRR increases up to 9.06\,dB at 500\,ms. As explained in
+Section~\ref{ssec:drr_rooms}, this increase is not a real improvement, so
+we did not use it for the selection.
+
+\subsection{DRR improvement in the different rooms}
+\label{ssec:drr_rooms}
+
+At $\tau = 50$\,ms the $\Delta$DRR increases with the amount of
+reverberation: 0.01\,dB (Cortex), 0.76\,dB (Room~A), 2.18\,dB (Room~D) and
+6.22\,dB (HATS). For the Cortex BRIR this is the wanted behaviour, because
+the signal is nearly anechoic and should pass unchanged.
+
+Room~D is the case where the algorithm works as intended. The average gain
+is 0.29 in frames with direct speech and 0.12 in the pauses. Above 500\,Hz
+the energy in the pauses is reduced by 12--20\,dB, but in the speech frames
+only by 2--8\,dB. The algorithm is therefore selective, which explains why
+the silence between the syllables returns in Fig.~\ref{fig:roomD_STFT}.
+
+The HATS recording has the largest $\Delta$DRR, but this result is
+misleading. With a DRR$_\mathrm{pre}$ of $-19.8$\,dB the direct sound has
+about 100 times less energy than the reverberation. It is hidden in almost
+every time-frequency bin, also while the talker is speaking. The average
+gain is 0.12 during speech and 0.11 in the pauses, so the algorithm cannot
+separate them. Above 500\,Hz it acts like a nearly constant attenuation of
+10--14\,dB, which explains why the high-frequency speech components are
+lost in Fig.~\ref{fig:og_reverb_dereverb_STFT}. As a test, we scaled the
+unprocessed reverberant signal by the overall level change of the algorithm
+($-6.3$\,dB). This simple attenuation gives a $\Delta$DRR of 6.26\,dB,
+which is practically the same as the 6.22\,dB of the algorithm. The reason
+is that for DRR$_\mathrm{pre} < 0$\,dB the error term in the denominator of
+DRR$_\mathrm{post}$ is dominated by the reverberation, so any attenuation
+of the output reduces it. This also explains why the $\Delta$DRR of the
+HATS signal increases monotonically with $\tau$: a longer averaging gives a
+lower gain everywhere. The $\Delta$DRR should therefore not be compared
+between rooms with very different DRR$_\mathrm{pre}$, and it should be read
+together with the spectrograms.
+
+Two limitations follow from these results. The metric treats everything
+later than 1\,ms after the direct sound as reverberation, although early
+reflections can support speech intelligibility \cite{bradley.etal}. And the
+gain $G = |C|^2$ uses only one spatial cue with the same mapping at all
+frequencies, so it fails when the coherence carries no information: at low
+frequencies and at a very low DRR. A frequency-dependent mapping from
+coherence to gain, as proposed in \cite{westermann.etal}, could reduce the
+first problem.
+
+
+% ======================================================================
+% BIBTEX ENTRIES (add to refs.bib)
+% ======================================================================
+% @article{jacobsen.roisin,
+%   author  = {Jacobsen, F. and Roisin, T.},
+%   title   = {The coherence of reverberant sound fields},
+%   journal = {The Journal of the Acoustical Society of America},
+%   volume  = {108}, number = {1}, pages = {204--210}, year = {2000}
+% }
+% @article{westermann.etal,
+%   author  = {Westermann, A. and Buchholz, J. M. and Dau, T.},
+%   title   = {Binaural dereverberation based on interaural coherence histograms},
+%   journal = {The Journal of the Acoustical Society of America},
+%   volume  = {133}, number = {5}, pages = {2767--2777}, year = {2013}
+% }

@@ -1,0 +1,205 @@
+% ======================================================================
+% PREAMBLE: add this line after \usepackage{graphicx} if the PNGs are in a
+% folder called "figures" (not needed if you upload them to the main folder)
+% ======================================================================
+% \graphicspath{{figures/}}
+
+
+% ======================================================================
+% TEXT FOR THE RESULTS SECTION (references to all figures)
+% ======================================================================
+\subsection{Dereverberation in the four rooms}
+\label{ssec:results_rooms}
+
+The algorithm was applied to the speech signal convolved with four BRIRs:
+the anechoic Cortex BRIR, Room~A, Room~D and our own HATS recording from
+Module~1. All results use an 8\,ms window and, if nothing else is stated,
+$\tau = 50$\,ms.
+
+Fig.~\ref{fig:spec} shows the spectrograms of the dry, the reverberant and
+the dereverberated speech. For the Cortex BRIR
+(Fig.~\ref{fig:spec_cortex}) the signal is almost unchanged. In Room~A and
+Room~D (Figs.~\ref{fig:spec_roomA} and~\ref{fig:spec_roomD}) the
+reverberation between the syllables is reduced and the pauses become
+visible again. In the HATS recording (Fig.~\ref{fig:spec_hats}) the
+reverberant tail is strongly reduced above about 500\,Hz, but it remains
+at low frequencies.
+
+The gain functions in Fig.~\ref{fig:gain} explain this behaviour. For the
+Cortex BRIR (Fig.~\ref{fig:gain_cortex}) the gain is close to one in most
+bins that contain speech. In Room~A and Room~D
+(Figs.~\ref{fig:gain_roomA} and~\ref{fig:gain_roomD}) the gain is high at
+the speech onsets and low in the reverberant tails. For the HATS recording
+(Fig.~\ref{fig:gain_hats}) the gain is low in almost all bins, except
+below about 500\,Hz.
+
+Fig.~\ref{fig:wave} shows the reverberant and the enhanced left ear
+signals in the time domain. The two signals are nearly identical for the
+Cortex BRIR (Fig.~\ref{fig:wave_cortex}). In Room~A and Room~D
+(Figs.~\ref{fig:wave_roomA} and~\ref{fig:wave_roomD}) mainly the decaying
+parts after each syllable are attenuated. In the HATS recording
+(Fig.~\ref{fig:wave_hats}) the level of the whole signal is reduced.
+
+Finally, Fig.~\ref{fig:tau} shows the $\Delta$DRR as a function of the
+time constant $\tau$. The $\Delta$DRR has a maximum at 100\,ms in Room~A
+(Fig.~\ref{fig:tau_roomA}) and at 50\,ms in Room~D
+(Fig.~\ref{fig:tau_roomD}). For the HATS recording
+(Fig.~\ref{fig:tau_hats}) it increases over the whole range, and for the
+Cortex BRIR (Fig.~\ref{fig:tau_cortex}) it stays close to zero and becomes
+negative for $\tau \geq 100$\,ms.
+
+
+% ======================================================================
+% FIGURE 1: SPECTROGRAMS
+% ======================================================================
+\begin{figure*}[t]
+    \centering
+    \begin{subfigure}{0.40\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Cortex_spectrogram.png}
+        \caption{Cortex (anechoic)}
+        \label{fig:spec_cortex}
+    \end{subfigure}
+    \hspace{0.04\textwidth}
+    \begin{subfigure}{0.40\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{RoomA_spectrogram.png}
+        \caption{Room A}
+        \label{fig:spec_roomA}
+    \end{subfigure}
+
+    \begin{subfigure}{0.40\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{RoomD_spectrogram.png}
+        \caption{Room D}
+        \label{fig:spec_roomD}
+    \end{subfigure}
+    \hspace{0.04\textwidth}
+    \begin{subfigure}{0.40\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{HATS_spectrogram.png}
+        \caption{HATS recording (Module 1)}
+        \label{fig:spec_hats}
+    \end{subfigure}
+    \caption{STFT magnitudes in dB of the dry speech (top), the reverberant
+    speech at the left ear (middle) and the dereverberated speech at the
+    left ear (bottom) for the four BRIRs. Each spectrogram is normalised to
+    a maximum of 0\,dB and limited to a dynamic range of 60\,dB.}
+    \label{fig:spec}
+\end{figure*}
+
+
+% ======================================================================
+% FIGURE 2: GAIN FUNCTIONS
+% ======================================================================
+\begin{figure*}[t]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Cortex_gain.png}
+        \caption{Cortex (anechoic)}
+        \label{fig:gain_cortex}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{RoomA_gain.png}
+        \caption{Room A}
+        \label{fig:gain_roomA}
+    \end{subfigure}
+
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{RoomD_gain.png}
+        \caption{Room D}
+        \label{fig:gain_roomD}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{HATS_gain.png}
+        \caption{HATS recording (Module 1)}
+        \label{fig:gain_hats}
+    \end{subfigure}
+    \caption{Time-varying gain function $G[k,\lambda] = |C[k,\lambda]|^2$
+    for the four BRIRs ($\tau = 50$\,ms).}
+    \label{fig:gain}
+\end{figure*}
+
+
+% ======================================================================
+% FIGURE 3: TIME SIGNALS
+% ======================================================================
+\begin{figure*}[t]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Cortex_waveform.png}
+        \caption{Cortex (anechoic)}
+        \label{fig:wave_cortex}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{RoomA_waveform.png}
+        \caption{Room A}
+        \label{fig:wave_roomA}
+    \end{subfigure}
+
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{RoomD_waveform.png}
+        \caption{Room D}
+        \label{fig:wave_roomD}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{HATS_waveform.png}
+        \caption{HATS recording (Module 1)}
+        \label{fig:wave_hats}
+    \end{subfigure}
+    \caption{Reverberant left ear signal $x_L[n]$ (grey) and the enhanced
+    signal $\hat{s}_L[n]$ after dereverberation (blue) for the four BRIRs
+    ($\tau = 50$\,ms).}
+    \label{fig:wave}
+\end{figure*}
+
+
+% ======================================================================
+% FIGURE 4: DRR IMPROVEMENT VS. TIME CONSTANT
+% ======================================================================
+\begin{figure*}[t]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Cortex_tauSweep.png}
+        \caption{Cortex (anechoic)}
+        \label{fig:tau_cortex}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{RoomA_tauSweep.png}
+        \caption{Room A}
+        \label{fig:tau_roomA}
+    \end{subfigure}
+
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{RoomD_tauSweep.png}
+        \caption{Room D}
+        \label{fig:tau_roomD}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{HATS_tauSweep.png}
+        \caption{HATS recording (Module 1)}
+        \label{fig:tau_hats}
+    \end{subfigure}
+    \caption{Relative DRR improvement $\Delta$DRR as a function of the time
+    constant $\tau$ for the four BRIRs. Note the different scales of the
+    vertical axes.}
+    \label{fig:tau}
+\end{figure*}
